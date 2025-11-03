@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260">
+<defs>
+  <linearGradient id="g1" x1="0" x2="1">
+    <stop offset="0" stop-color="#0b6a7a"/>
+    <stop offset="1" stop-color="#06343a"/>
+  </linearGradient>
+</defs>
+<rect width="400" height="260" rx="18" fill="url(#g1)"/>
+<rect x="20" y="22" width="120" height="22" rx="6" fill="#ffffff22"/>
+<circle cx="48" cy="88" r="18" fill="#f2c94c"/>
+<rect x="90" y="72" width="200" height="40" rx="6" fill="#ffffff10"/>
+<text x="32" y="180" font-family="Arial" font-size="22" fill="#fff">CARDHOLDER</text>
+<text x="32" y="210" font-family="monospace" font-size="20" fill="#fff">4111 1111 1111 1111</text>
+</svg>

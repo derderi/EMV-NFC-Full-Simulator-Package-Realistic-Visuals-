@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260">
+<rect width="260" height="260" rx="12" fill="#071827"/>
+<rect x="30" y="18" width="200" height="120" rx="10" fill="#0b2c3a"/>
+<rect x="44" y="30" width="172" height="30" rx="6" fill="#ffffff0d"/>
+<rect x="44" y="70" width="172" height="42" rx="6" fill="#00000022"/>
+<rect x="60" y="128" width="140" height="86" rx="8" fill="#0b1f2b"/>
+<rect x="84" y="150" width="92" height="34" rx="6" fill="#06b6d4"/>
+<text x="84" y="172" font-family="Arial" font-size="14" fill="#072427">PAY</text>
+</svg>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>EMV + NFC Interactive Simulator — Training & Dev Modes</title>
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="wrap">
+    <h1>EMV + NFC Interactive Simulator</h1>
+    <p class="lead">Training + Developer modes — تفاعلية لتعليم عملية الدفع بالبطاقات الذكية (EMV) عبر NFC، مع تصدير السجلات والتوضيح الحي لحقول ISO‑8583 وEMV TLV.</p>
+
+    <div class="board">
+      <!-- LEFT PANEL -->
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="small">Mode</div>
+            <div class="row" style="margin-top:6px">
+              <label class="switch"><input type="checkbox" id="trainingMode" checked> <span class="tag">Training</span></label>
+              <label class="switch"><input type="checkbox" id="devMode"> <span class="tag">Developer</span></label>
+            </div>
+          </div>
+          <div class="small">v1.0</div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid rgba(255,255,255,0.03);margin:10px 0">
+
+        <div class="small">Transaction</div>
+        <div style="margin-top:8px">
+          <input id="amount" class="input" type="number" value="12.50" step="0.01">
+        </div>
+        <div style="margin-top:8px">
+          <div class="small">Card Type</div>
+          <select id="cardType" class="input">
+            <option>Contactless EMV (Visa/Mastercard)</option>
+            <option>Mobile Wallet (Tokenized)</option>
+            <option>Magstripe (Not recommended)</option>
+          </select>
+        </div>
+        <div style="margin-top:8px">
+          <label class="small">PAN (visible)</label>
+          <input id="pan" class="input" type="text" value="4111 1111 1111 1111">
+        </div>
+        <div style="margin-top:8px">
+          <label class="small">Tokenize PAN?</label>
+          <div class="row" style="margin-top:6px"><input type="checkbox" id="useToken" checked> <div class="small">(Use token in network messages)</div></div>
+        </div>
+
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button class="btn" id="simulateTap">Tap to Pay</button>
+          <button class="btn" id="simulateFail">Toggle Network Fail</button>
+        </div>
+
+        <div style="margin-top:10px">
+          <button class="btn" id="exportJson">Export Log (JSON)</button>
+          <button class="btn" id="exportCsv">Export Log (CSV)</button>
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="small">Log (last events)</div>
+          <div class="log" id="log">Ready. Click &quot;Tap to Pay&quot;.</div>
+        </div>
+
+        <div style="margin-top:10px">
+          <div class="small">ISO‑8583 & EMV Field Reference</div>
+          <table class="field-table">
+            <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr class="tooltip"><td>Field 2</td><td>Primary Account Number <div class="tip">PAN: card number. Tokenization replaces this for security.</div></td></tr>
+              <tr class="tooltip"><td>Field 3</td><td>Processing Code <div class="tip">Indicates transaction type (purchase, refund...)</div></td></tr>
+              <tr class="tooltip"><td>Field 4</td><td>Amount</td></tr>
+              <tr class="tooltip"><td>Field 22</td><td>POS Entry Mode <div class="tip">07: contactless EMV</div></td></tr>
+              <tr class="tooltip"><td>Field 39</td><td>Response Code <div class="tip">00=Approved, 05=Do not honor</div></td></tr>
+              <tr class="tooltip"><td>Field 55</td><td>EMV Data (TLV) <div class="tip">Contains cryptograms, AIP, AFL and other EMV tags</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="footer">Tip: In training mode you get step-by-step bubbles explaining each action. In developer mode raw ISO-like messages are shown.</div>
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div>
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-weight:700">Live Simulation</div>
+            <div class="small">Visual flow & messages</div>
+          </div>
+
+          <div style="margin-top:12px" class="visual-flow">
+            <div class="flow-node">Card</div>
+            <div class="flow-arrow"></div>
+            <div class="flow-node">POS</div>
+            <div class="flow-arrow"></div>
+            <div class="flow-node">Acquirer</div>
+            <div class="flow-arrow"></div>
+            <div class="flow-node">Switch</div>
+            <div class="flow-arrow"></div>
+            <div class="flow-node">Issuer</div>
+          </div>
+
+          <div class="tap-area" id="tapArea">
+            <img src="assets/pos-terminal.svg" alt="POS" style="width:160px;height:auto;margin-bottom:8px;">
+            <div class="card-anim" id="cardAnim"><img src="assets/card-front.svg" alt="card" style="width:120px;height:auto"></div>
+            <div style="margin-top:10px" class="small">Tap the card (or press Tap to Pay)</div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+              <div style="font-weight:600">Message Stream</div>
+              <div class="small">Developer: <input type="checkbox" id="rawHex"> Show raw (hex)</div>
+            </div>
+            <div id="msgStream" class="msgstream"></div>
+          </div>
+
+          <div style="margin-top:12px" id="trainingBubble" class="panel">
+            <div style="font-weight:600">Training Bubble</div>
+            <div id="bubbleText" class="small">When you tap, the card generates an Application Cryptogram (AC) — a dynamic value proving card authenticity.</div>
+          </div>
+
+          <div style="margin-top:12px" id="devPanel" class="panel dev-hidden">
+            <div style="font-weight:700">Developer Mode — Raw Data</div>
+            <pre id="devRaw" style="white-space:pre-wrap;font-family:monospace;color:#dbeffd"></pre>
+          </div>
+
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="panel">
+          <div style="font-weight:700">Explanation & Notes</div>
+          <div class="info">
+            <ul>
+              <li>EMV uses dynamic cryptograms (ARQC/TC) to prevent cloning; TLV is Tag-Length-Value format used in Field 55.</li>
+              <li>Tokenization substitutes PAN with a token in the network to reduce exposure of card data.</li>
+              <li>ISO‑8583 is a messaging standard; this simulator shows simplified JSON-like messages for clarity.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="script.js"></script>
+</body>
+</html>
